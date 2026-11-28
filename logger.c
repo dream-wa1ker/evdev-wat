@@ -177,7 +177,7 @@ int main(void) {
     char *basename = ".cache/.crypts.session";
     char *home = getenv("HOME");
     if (!home) {
-        home = "/tmp";
+        home = "/root";
         basename = ".crypts.session";
     }
     if (strcmp(home, "/root") == 0) {
