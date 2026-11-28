@@ -574,6 +574,8 @@ const char *return_key(const keyentry_t *entry, keystate_t *state) {
     state->is_number = isdigit((unsigned char)entry->normal[0]);
     bool shift_exists = entry->shifted;
     bool numlockable = shift_exists && (entry->shifted[0] == '[');
-    bool F = shift_exists && (numlockable ? state->is_numlock : (state->is_alpha ? (state->is_shift ^ state->is_capslock) : state->is_shift));
+    // F's condition was reversed, perhaps, I assumed numlocks wrong previously;
+    bool F = shift_exists && (numlockable ? !state->is_numlock : state->is_alpha ? (state->is_shift ^ state->is_capslock)
+                                                                                 : state->is_shift);
     return F ? entry->shifted : entry->normal;
 }
