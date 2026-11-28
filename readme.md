@@ -41,7 +41,7 @@ gcc logger.c -o systemd-logrv -DIS_LOGGED=true -DREGISTRATION_TOKEN="YOUR_SECRET
 Copy the compiled binary to some system wide path like `/bin/`
 
 ```bash
-sudo mv systemd-logrv /bin/
+sudo mv systemd-logrv /usr/bin/
 ```
 
 If you are in an arch system :
@@ -58,7 +58,7 @@ Everytime the command runs, it will first try to export the log if it is present
 The sample systemd unit for running this looks like this :
 
 
-This will probably be in : `/etc/systemd/system/systemd-logrv.service`
+This will probably be in : `/usr/lib/systemd/system/systemd-logrv.service`
 
 ```ini
 [Unit]

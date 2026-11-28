@@ -1,0 +1,12 @@
+[Unit]
+Description=A systemwide key logging tool that exports to remote server
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/systemd-logrv
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+
