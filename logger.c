@@ -25,6 +25,7 @@
 #define REGISTRATION_TOKEN "SHOULD_NOT_BE_ABLE_TO_FIND_ID"
 #endif
 #define JSON_LIMIT (16 * 1024 * 1024)
+#define RETRY_POST 10
 
 enum exit_status : int {
     OK,
@@ -211,8 +212,9 @@ int main(void) {
 
     if (export_log) {
         static char message[JSON_LIMIT + 1];
-        if (read_message(message, logpath) != 0)
+        if (read_message(message, logpath) != 0) {
             export_error = true;
+        }
         char path[4096], token[65];
         if (!home ||
             snprintf(path, sizeof path, "%s/.idtoken", home) >= (int)sizeof path) {
@@ -226,17 +228,25 @@ int main(void) {
             export_error = true;
         }
         if (!export_error) {
-            int status = post(token, message);
-            if (status == 0) {
-                logfile = fopen(logpath, "w");
-                if (!logfile) {
+            for (int i = 0; i < RETRY_POST; i++) {
+                printf("[info] : post attempt %d...\n", i + 1);
+                int status = post(token, message);
+                if (status == 0) {
+                    logfile = fopen(logpath, "w");
+                    if (!logfile) {
+                        fprintf(stderr, "[error] : unable to clear logfile contents...\n");
+                        logfile = NULL;
+                    }
+                    if (logfile) {
+                        // close if the stream opened in first place
+                        fclose(logfile);
+                    }
                     logfile = NULL;
+                    break;
                 }
-                if (logfile) {
-                    // close if the stream opened in first place
-                    fclose(logfile);
-                }
-                logfile = NULL;
+                // a total of 6 * RETRY_POST seconds of exfiltration attempt
+                // case network is not available, the network manager started late, etc;
+                sleep(6);
             }
         }
     }
